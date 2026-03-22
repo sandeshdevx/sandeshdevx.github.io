@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Interactive Portfolio</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        /* CSS Reset and Base Styles */
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* The 3D Canvas Background */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1; /* Puts the canvas behind the text */
+        }
+
+        /* Portfolio Content Overlay */
+        main {
+            position: absolute;
+            width: 100%;
+            z-index: 1;
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 10%;
+            box-sizing: border-box;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 5rem;
+            margin: 0;
+            background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 0px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        h2 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 600px;
+            color: #cccccc;
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            max-width: 800px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: transform 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(79, 172, 254, 0.5);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 10px 25px;
+            margin-top: 15px;
+            border-radius: 30px;
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            transition: filter 0.3s ease;
+        }
+
+        .btn:hover {
+            filter: brightness(1.2);
+        }
+
+        /* Alignment Utilities */
+        .align-right { align-items: flex-end; text-align: right; }
+        .align-right p { margin-left: auto; }
+        .align-center { align-items: center; text-align: center; }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 3rem; }
+            h2 { font-size: 2rem; }
+            section { padding: 0 5%; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg"></canvas>
+
+    <main>
+        <section>
+            <h1>Hello, I'm [Your Name]</h1>
+            <p>Creative Developer & 3D Web Enthusiast</p>
+            <p>Scroll down to explore my universe.</p>
+        </section>
+
+        <section class="align-right">
+            <h2>About Me</h2>
+            <div class="glass-card">
+                <p>I build immersive digital experiences. By combining modern web technologies like Three.js with clean design principles, I create websites that don't just display information, but tell a story.</p>
+                <p>My stack includes HTML, CSS, JavaScript, React, and WebGL.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Selected Projects</h2>
+            <div class="glass-card">
+                <h3>Project Alpha</h3>
+                <p>A high-performance e-commerce platform built with modern web frameworks. Features dynamic routing and a custom physics engine.</p>
+                <a href="#" class="btn">View Project</a>
+            </div>
+            <div class="glass-card">
+                <h3>Project Nebula</h3>
+                <p>An interactive data visualization dashboard mapping out cosmic phenomena using real-time APIs.</p>
+                <a href="#" class="btn">View Project</a>
+            </div>
+        </section>
+
+        <section class="align-center">
+            <h2>Let's Connect</h2>
+            <div class="glass-card" style="text-align: center;">
+                <p>Ready to start your next project? Feel free to reach out.</p>
+                <a href="mailto:your@email.com" class="btn">Email Me</a>
+                <a href="https://github.com/yourusername" target="_blank" class="btn" style="background: #333;">GitHub</a>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // 1. Setup Scene, Camera, and Renderer
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({
+            canvas: document.querySelector('#bg'),
+            antialias: true,
+            alpha: true
+        });
+
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.position.setZ(30);
+
+        // 2. Create the main 3D Object (Wireframe Torus Knot)
+        const geometry = new THREE.TorusKnotGeometry(10, 3, 100, 16);
+        const material = new THREE.MeshStandardMaterial({ 
+            color: 0x4facfe, 
+            wireframe: true,
+            emissive: 0x00f2fe,
+            emissiveIntensity: 0.2
+        });
+        const torusKnot = new THREE.Mesh(geometry, material);
+        scene.add(torusKnot);
+
+        // 3. Create a Particle Starfield
+        function addStar() {
+            const starGeometry = new THREE.SphereGeometry(0.1, 24, 24);
+            const starMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            const star = new THREE.Mesh(starGeometry, starMaterial);
+
+            // Randomly position stars across a large coordinate space
+            const [x, y, z] = Array(3).fill().map(() => THREE.MathUtils.randFloatSpread(200));
+            star.position.set(x, y, z);
+            scene.add(star);
+        }
+        // Add 300 stars to the scene
+        Array(300).fill().focus().forEach(addStar);
+
+        // 4. Lighting
+        const pointLight = new THREE.PointLight(0xffffff);
+        pointLight.position.set(5, 5, 5);
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(pointLight, ambientLight);
+
+        // 5. Scroll Animation Logic
+        function moveCamera() {
+            const t = document.body.getBoundingClientRect().top;
+            
+            // Rotate the main object based on scroll
+            torusKnot.rotation.x += 0.05;
+            torusKnot.rotation.y += 0.075;
+            torusKnot.rotation.z += 0.05;
+
+            // Move the camera to fly through the scene
+            camera.position.z = t * -0.01 + 30;
+            camera.position.x = t * -0.0002;
+            camera.position.y = t * -0.0002;
+        }
+        document.body.onscroll = moveCamera;
+
+        // 6. Mouse Interaction (Parallax Effect)
+        let mouseX = 0;
+        let mouseY = 0;
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        // 7. Animation Loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Slowly rotate the torus knot constantly
+            torusKnot.rotation.x += 0.001;
+            torusKnot.rotation.y += 0.002;
+
+            // Apply slight mouse parallax to the object
+            torusKnot.position.x += (mouseX * 2 - torusKnot.position.x) * 0.05;
+            torusKnot.position.y += (mouseY * 2 - torusKnot.position.y) * 0.05;
+
+            renderer.render(scene, camera);
+        }
+
+        // 8. Handle Window Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Start the animation
+        animate();
+    </script>
+</body>
+</html>
